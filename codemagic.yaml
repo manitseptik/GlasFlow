@@ -20,10 +20,10 @@ workflows:
             UNITY_BIN="$(find /Applications /Users -name "Unity" -path "*/$UNITY_VERSION/*/Contents/MacOS/Unity" 2>/dev/null | head -n 1)"
           fi
           echo "UNITY_BIN=$UNITY_BIN" >> $CM_ENV
-      - name: Activate Unity License
+            - name: Activate Unity License
         script: |
-          echo "$UNITY_LICENSE" > UnityEntitlementLicense.xml
-          "$UNITY_BIN" -batchmode -nographics -quit -manualLicenseFile UnityEntitlementLicense.xml -logFile -
+          "$UNITY_BIN" -batchmode -nographics -quit -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile -
+
       - name: Build Unity iOS Project
         script: |
           "$UNITY_BIN" \
