@@ -12,6 +12,13 @@ jobs:
         with:
           lfs: true
 
+      - name: Unity Editor 6000.3.0f1 ve iOS Modülünü Kur (Unity CLI)
+        run: |
+          curl -fsSL https://unity.com/install.sh | bash
+          export PATH="$HOME/.unity/bin:$PATH"
+          echo "$HOME/.unity/bin" >> $GITHUB_PATH
+          unity install 6000.3.0f1 --changeset d1870ce95baf --module ios --architecture arm64
+
       - name: Unity iOS Build (GameCI)
         uses: game-ci/unity-builder@v4
         env:
