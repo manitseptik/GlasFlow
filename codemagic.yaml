@@ -1,0 +1,33 @@
+workflows:
+  unity-ios-workflow:
+    name: Unity iOS Build (GlasFlow)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - unity
+      vars:
+        UNITY_VERSION: "6000.3.0f1"
+    scripts:
+      - name: Activate Unity License
+        script: |
+          echo "$UNITY_LICENSE" > UnityEntitlementLicense.xml
+          $UNITY_HOME/Contents/MacOS/Unity -batchmode -nographics -quit -manualLicenseFile UnityEntitlementLicense.xml -logFile -
+      - name: Build Unity iOS Project
+        script: |
+          $UNITY_HOME/Contents/MacOS/Unity \
+            -batchmode -nographics -quit \
+            -projectPath . \
+            -buildTarget iOS \
+            -customBuildTarget iOS \
+            -buildOutput build/ios \
+            -logFile -
+      - name: Build unsigned IPA
+        script: |
+          cd build/ios
+          xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          mkdir -p Payload
+          mv build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -r ../../GlasFlow.ipa Payload
+    artifacts:
+      - GlasFlow.ipa
